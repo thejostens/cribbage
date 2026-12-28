@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jostens Cribbage</title>
+<meta name="claude:search" content="A learn-to-play guide for two-player cribbage, the card game scored with pegs on a wooden board. Swipe through short illustrated lessons, tap in a hand to see its score counted out loud step by step, follow the pegging round card by card with points called as they happen, and quiz yourself on counting hands. Includes a one-screen cheat sheet. Dark blue card-table look with gold accents, sized for a phone, and works offline once opened.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cribbage">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b2238">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+:root{--ink:#eaf2fb;--mute:#9fb6cf;--gold:#f2c14e;--gold2:#ffe29a;--bad:#ff8f8f;--good:#8fdc7a;--card:rgba(225,240,255,.07);--line:rgba(190,215,245,.17);--sheet:#0f2740;--disp:"Lilita One",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:#050d17}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;
+ background:radial-gradient(120% 70% at 50% 0%,#1d5a8a 0%,#0e3152 45%,#050d17 100%) fixed;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(74px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:var(--w,44px);height:calc(var(--w,44px)*1.4);border-radius:calc(var(--w,44px)*.16);background:#fffaf2;color:#16202c;box-shadow:0 2px 5px rgba(0,0,0,.4);font:400 calc(var(--w,44px)*.44)/1 var(--disp);flex:none;vertical-align:middle}
+.pc i{font-style:normal;font-size:calc(var(--w,44px)*.46);line-height:1;margin-top:1px;font-family:-apple-system,"Segoe UI Symbol",sans-serif}
+.pc.red{color:#c8242f}
+.pc.empty{background:none;border:2px dashed var(--line);box-shadow:none}
+.cards{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:560px;margin:0 auto;padding:8px 14px 6px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.logo .lc{position:relative;width:46px;height:40px;flex:none}
+.logo .lc .pc{position:absolute;--w:24px}
+.logo .lc .pc:first-child{left:0;top:5px;transform:rotate(-12deg)}
+.logo .lc .pc:last-child{left:19px;top:1px;transform:rotate(10deg)}
+.logo small{display:block;font-size:10px;letter-spacing:3px;color:var(--mute);font-weight:700}
+.logo h1{margin:0;font:400 27px/1 var(--disp);letter-spacing:.5px;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#c98a1e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.view{max-width:560px;margin:0 auto;padding:0 12px 10px}
+.view[hidden]{display:none}
+h2.vt{font:400 20px var(--disp);letter-spacing:.5px;margin:6px 2px 2px}
+p.vs{color:var(--mute);font-size:14px;margin:0 2px 10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.box+.box{margin-top:10px}
+.btn{height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(225,240,255,.07);font-weight:800;padding:0 14px}
+.btn.go{background:linear-gradient(180deg,#ffe29a,#f2c14e);color:#2a1e05;border:0;font:400 17px var(--disp);letter-spacing:.5px}
+.btn.warn{color:var(--bad);border-color:rgba(255,143,143,.4)}
+.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.row+.row,.box .row{margin-top:8px}
+</style>
+<header class="top">
+  <div class="logo" id="logo" role="button" tabindex="0" aria-label="About and updates">
+    <div class="lc" id="logoCards"></div>
+    <div><small>JOSTENS</small><h1>Cribbage</h1></div>
+  </div>
+</header>
+
+<style>
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.car::-webkit-scrollbar{display:none}
+.slide{scroll-snap-align:center;flex:0 0 100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 18px}
+.slide .n{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.slide h3{font:400 24px/1.1 var(--disp);letter-spacing:.5px;margin:4px 0 8px;color:var(--gold2)}
+.slide p{margin:0 0 10px;font-size:15.5px}
+.slide ul{margin:0 0 10px;padding-left:20px;font-size:15.5px}
+.slide li{margin-bottom:5px}
+.slide .cards{margin:10px 0}
+.slide .say{background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.35);border-radius:12px;padding:9px 12px;font-size:14.5px;color:var(--gold2);margin:8px 0}
+.slide .tip{border-left:3px solid var(--gold);padding:2px 0 2px 10px;color:var(--mute);font-size:14px;margin:10px 0 0}
+.nav{display:flex;align-items:center;gap:10px;margin-top:10px}
+.nav .btn{flex:none;width:92px}
+.dots{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.bd{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.bd:last-child{border-bottom:0}
+.bd .cards{flex:1;gap:3px;margin:0}
+.bd .cards .pc{--w:24px}
+.bd span{flex:none;width:92px;color:var(--mute);font-size:13px}
+.bd b{flex:none;font:400 17px var(--disp);color:var(--gold2);width:34px;text-align:right}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.tot span{color:var(--mute);font-size:13px;letter-spacing:1.5px;font-weight:700}
+.tot b{font:400 30px var(--disp);color:var(--gold2)}
+</style>
+<section class="view" id="v-learn">
+  <div class="car" id="car"></div>
+  <div class="nav"><button class="btn" id="prevBtn" type="button">Back</button><div class="dots" id="dots"></div><button class="btn go" id="nextBtn" type="button">Next</button></div>
+</section>
+
+<style>
+.slots{display:flex;gap:7px;align-items:flex-end;justify-content:center;margin-bottom:10px}
+.slot{background:none;border:0;padding:0;border-radius:9px}
+.slot .pc{--w:50px}
+.slot.sel .pc{outline:3px solid var(--gold);outline-offset:1px}
+.slotg{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slotg small{font-size:10px;letter-spacing:1.5px;color:var(--mute);font-weight:700}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 3px}
+.ranks{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rk{height:44px;border-radius:11px;border:1px solid var(--line);background:rgba(225,240,255,.07);font:400 18px var(--disp)}
+.rk.on{background:var(--gold);color:#2a1e05;border-color:var(--gold)}
+.rk:disabled{opacity:.3}
+.suits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.st{height:48px;border-radius:11px;border:1px solid var(--line);background:#fffaf2;color:#16202c;font-size:24px}
+.st.red{color:#c8242f}
+.st:disabled{opacity:.25}
+.hintline{text-align:center;color:var(--mute);font-size:13px;margin:8px 0 0;min-height:18px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);background:none;border:0;padding:6px 2px}
+.chk i{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:#2a1e05}
+.chk.on i{background:var(--gold);border-color:var(--gold)}
+</style>
+<section class="view" id="v-hand" hidden>
+  <h2 class="vt">Count a hand</h2>
+  <p class="vs">Tap in your four cards and the cut card. It counts the hand out loud, the way players say it.</p>
+  <div class="box">
+    <div class="slots" id="slots"></div>
+    <div class="ranks" id="ranks"></div>
+    <div class="suits" id="suits"></div>
+    <p class="hintline" id="hcHint"></p>
+    <div class="row"><button class="chk" id="cribChk" type="button"><i></i>This is the crib</button><button class="btn" id="hcClear" type="button" style="flex:none">Clear</button></div>
+  </div>
+  <div class="box" id="hcOut" hidden></div>
+</section>
+
+<style>
+.count{font:400 64px/1 var(--disp);color:var(--gold2);text-align:center}
+.count small{display:block;font:700 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:2px;color:var(--mute);margin-bottom:4px}
+.stack{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:50px;margin:10px 0}
+.stack .pc{--w:32px}
+.call{text-align:center;min-height:44px;font-size:15px}
+.call b{display:block;font:400 22px var(--disp);color:var(--gold2)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;height:42px;border:0;background:none;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--gold);color:#2a1e05}
+.pegs{display:flex;gap:8px;margin-top:10px}
+.pegs div{flex:1;background:rgba(0,0,0,.25);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}
+.pegs b{display:block;font:400 22px var(--disp);color:var(--ink)}
+.log{font-size:13px;color:var(--mute);margin-top:10px;max-height:150px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px solid var(--line)}
+.log div b{color:var(--gold2)}
+</style>
+<section class="view" id="v-play" hidden>
+  <h2 class="vt">The play, card by card</h2>
+  <p class="vs">As each card is laid down, tap its number. It keeps the count and calls every point to peg.</p>
+  <div class="box">
+    <div class="seg" id="who"><button type="button" data-w="0">Non-dealer's card</button><button type="button" data-w="1">Dealer's card</button></div>
+    <div class="count num"><small>COUNT</small><span id="pCount">0</span></div>
+    <div class="stack" id="pStack"></div>
+    <div class="call" id="pCall">Non-dealer leads. Tap the card they lay down.</div>
+    <div class="ranks" id="pRanks"></div>
+    <div class="row"><button class="btn" id="goBtn" type="button">Nobody can play: Go</button><button class="btn" id="pUndo" type="button" style="flex:.5">Undo</button></div>
+    <div class="pegs"><div>Non-dealer pegged<b class="num" id="pg0">0</b></div><div>Dealer pegged<b class="num" id="pg1">0</b></div></div>
+    <div class="row"><button class="btn warn" id="pNew" type="button">Start a new hand</button></div>
+    <div class="log" id="pLog"></div>
+  </div>
+</section>
+
+<style>
+.grid30{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.grid30 button{height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(225,240,255,.07);font:400 17px var(--disp)}
+.grid30 button.right{background:rgba(143,220,122,.3);border-color:var(--good);color:var(--good)}
+.grid30 button.wrong{background:rgba(255,143,143,.2);border-color:var(--bad);color:var(--bad)}
+.qcards{display:flex;gap:7px;justify-content:center;align-items:flex-end}
+.qcards .pc{--w:52px}
+.verdict{text-align:center;font:400 22px var(--disp);margin:10px 0 4px}
+.streak{text-align:center;color:var(--mute);font-size:13px}
+</style>
+<section class="view" id="v-quiz" hidden>
+  <h2 class="vt">Practice counting</h2>
+  <p class="vs">How many points is this hand worth? The card on the right is the cut card.</p>
+  <div class="box">
+    <div class="qcards" id="qCards"></div>
+    <div class="grid30" id="qGrid"></div>
+    <p class="streak" id="qStreak"></p>
+  </div>
+  <div class="box" id="qOut" hidden></div>
+</section>
+
+<style>
+.cs h3{font:400 17px var(--disp);color:var(--gold2);letter-spacing:.5px;margin:0 0 6px}
+.cs table{width:100%;border-collapse:collapse;font-size:14.5px}
+.cs td{padding:6px 2px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cs tr:last-child td{border-bottom:0}
+.cs td:last-child{text-align:right;font:400 16px var(--disp);color:var(--gold2);white-space:nowrap}
+.cs ol{margin:0;padding-left:20px;font-size:14.5px}
+.cs li{margin-bottom:4px}
+</style>
+<section class="view cs" id="v-sheet" hidden>
+  <h2 class="vt">Cheat sheet</h2>
+  <p class="vs">Everything on one screen, for a glance mid-game.</p>
+  <div class="box"><h3>Order of a hand</h3><ol>
+    <li>Deal 6 cards each. Dealer alternates every hand.</li>
+    <li>Each player puts 2 cards face down in the crib. The crib belongs to the dealer.</li>
+    <li>Non-dealer cuts the deck. Dealer turns the cut card. If it is a Jack, dealer pegs 2.</li>
+    <li>The play: non-dealer leads, take turns, count up to 31.</li>
+    <li>Count hands: non-dealer first, then dealer, then dealer's crib.</li>
+  </ol></div>
+  <div class="box"><h3>Points during the play</h3><table>
+    <tr><td>Count reaches exactly 15</td><td>2</td></tr>
+    <tr><td>Count reaches exactly 31</td><td>2</td></tr>
+    <tr><td>Pair (same rank as the card before)</td><td>2</td></tr>
+    <tr><td>Three in a row of the same rank</td><td>6</td></tr>
+    <tr><td>Four in a row of the same rank</td><td>12</td></tr>
+    <tr><td>Run of 3 or more, in any order</td><td>1 per card</td></tr>
+    <tr><td>Go, or last card (when not 31)</td><td>1</td></tr>
+  </table></div>
+  <div class="box"><h3>Points when counting a hand</h3><table>
+    <tr><td>Each combination that adds to 15</td><td>2</td></tr>
+    <tr><td>Each pair</td><td>2</td></tr>
+    <tr><td>Run of 3, 4 or 5</td><td>1 per card</td></tr>
+    <tr><td>Flush: all 4 hand cards one suit</td><td>4</td></tr>
+    <tr><td>Flush including the cut card</td><td>5</td></tr>
+    <tr><td>Nobs: Jack matching the cut card's suit</td><td>1</td></tr>
+  </table><p class="vs" style="margin:8px 0 0">The cut card counts as part of every hand. A crib flush only counts if all 5 cards match.</p></div>
+  <div class="box"><h3>Card values</h3><table>
+    <tr><td>Ace</td><td>1</td></tr><tr><td>2 through 10</td><td>face value</td></tr><tr><td>Jack, Queen, King</td><td>10</td></tr>
+  </table><p class="vs" style="margin:8px 0 0">For runs the order is A 2 3 4 5 6 7 8 9 10 J Q K. Ace is always low, so Q K A is not a run.</p></div>
+  <div class="box"><h3>Winning</h3><p style="margin:0;font-size:14.5px">First to 121 wins, and the game ends the moment a peg gets there, even mid-hand. That is why the non-dealer counts first. Win by 31 or more and it is a skunk, worth two games.</p></div>
+</section>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(5,13,23,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.tabs div{display:flex;width:100%;max-width:560px}
+.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:11px;font-weight:700;padding:5px 0 3px;border-radius:12px}
+.tabs a b{display:block;font-size:20px;line-height:1.1;font-weight:400}
+.tabs a.on{color:var(--gold);background:rgba(242,193,78,.1)}
+.back{position:fixed;inset:0;background:rgba(2,8,14,.68);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.back[hidden]{display:none}
+.sheet{background:linear-gradient(180deg,#16406a,var(--sheet));border-top:1px solid var(--line);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0;font:400 22px var(--disp)}
+.sheet p{color:var(--mute);font-size:14px;margin:4px 0 10px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.cheer{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:21;pointer-events:none;text-align:center;opacity:0;white-space:nowrap}
+.cheer b{display:block;font:400 40px/1.05 var(--disp);color:var(--gold2);text-shadow:0 3px 0 #7a4a08,0 8px 24px rgba(0,0,0,.6)}
+.cheer span{display:block;margin-top:6px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.cheer.go{animation:cheer 1.7s ease-out}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-64%) scale(1)}}
+</style>
+<nav class="tabs"><div>
+  <a href="#learn" data-t="learn"><b>📖</b>Learn</a>
+  <a href="#hand" data-t="hand"><b>🃏</b>Count</a>
+  <a href="#play" data-t="play"><b>▶️</b>The play</a>
+  <a href="#quiz" data-t="quiz"><b>🎯</b>Practice</a>
+  <a href="#sheet" data-t="sheet"><b>📋</b>Cheat sheet</a>
+</div></nav>
+<canvas id="fx" hidden></canvas><div class="cheer" id="cheer"><b></b><span></span></div>
+<div class="back" id="back" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const RANK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUIT=['♠','♥','♦','♣'],SL={S:0,H:1,D:2,C:3};
+const val=r=>Math.min(r,10);
+const pc=(c,w)=>c?`<span class="pc ${c.s===1||c.s===2?'red':''}"${w?` style="--w:${w}px"`:''}><b>${RANK[c.r]}</b><i>${SUIT[c.s]}</i></span>`:`<span class="pc empty"${w?` style="--w:${w}px"`:''}></span>`;
+const rc=(r,w)=>`<span class="pc"${w?` style="--w:${w}px"`:''}><b>${RANK[r]}</b></span>`;
+const parse=s=>s.trim().split(/\s+/).map(t=>({r:RANK.indexOf(t.slice(0,-1)),s:SL[t.slice(-1)]}));
+const cs=(s,w)=>`<div class="cards">${parse(s).map(c=>pc(c,w)).join('')}</div>`;
+$('logoCards').innerHTML=pc({r:5,s:1})+pc({r:11,s:0});
+
+/* ---------- scoring a hand ---------- */
+function scoreHand(hand,starter,crib){
+  const all=hand.concat([starter]),items=[],n=all.length;
+  const subs=[];for(let m=1;m<(1<<n);m++){const a=[];for(let i=0;i<n;i++)if(m>>i&1)a.push(all[i]);subs.push(a)}
+  for(const a of subs)if(a.length>1&&a.reduce((t,c)=>t+val(c.r),0)===15)items.push({t:'Fifteen',cards:a,p:2});
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(all[i].r===all[j].r)items.push({t:'Pair',cards:[all[i],all[j]],p:2});
+  for(let L=5;L>=3;L--){
+    const runs=subs.filter(a=>{if(a.length!==L)return false;const r=a.map(c=>c.r).sort((x,y)=>x-y);
+      for(let i=1;i<L;i++)if(r[i]!==r[i-1]+1)return false;return true});
+    if(runs.length){runs.forEach(a=>items.push({t:'Run of '+L,cards:a.slice().sort((x,y)=>x.r-y.r),p:L}));break}
+  }
+  if(hand.every(c=>c.s===hand[0].s)){
+    if(starter.s===hand[0].s)items.push({t:'Flush of 5',cards:all,p:5});
+    else if(!crib)items.push({t:'Flush of 4',cards:hand,p:4});
+  }
+  const nob=hand.find(c=>c.r===11&&c.s===starter.s);
+  if(nob)items.push({t:'Nobs',cards:[nob],p:1});
+  return{items,total:items.reduce((t,i)=>t+i.p,0)};
+}
+function breakdown(res){
+  if(!res.items.length)return `<p style="margin:0;font-size:15px">Nothing scores in this hand. Players call that a "nineteen hand," because 19 is a score no hand can make.</p><div class="tot"><span>TOTAL</span><b class="num">0</b></div>`;
+  let run=0;const said=[];
+  const rows=res.items.map(i=>{run+=i.p;said.push((i.t==='Fifteen'?'fifteen ':i.t.toLowerCase()+' is ')+run);
+    return `<div class="bd"><span>${i.t}</span><div class="cards">${i.cards.map(c=>pc(c)).join('')}</div><b class="num">+${i.p}</b></div>`}).join('');
+  return rows+`<div class="tot"><span>TOTAL</span><b class="num">${res.total}</b></div><p class="vs" style="margin:8px 0 0">Say it: "${said.join(', ')}."</p>`;
+}
+const ex=(h,s,crib)=>{const H=parse(h),S=parse(s)[0];return `<div class="cards">${H.map(c=>pc(c)).join('')}<span style="color:var(--mute);font-size:12px;margin:0 2px">cut</span>${pc(S)}</div>`+breakdown(scoreHand(H,S,crib))};
+
+/* ---------- lessons ---------- */
+const boardSvg=`<svg viewBox="0 0 300 70" width="100%" style="margin:6px 0"><rect x="2" y="8" width="296" height="54" rx="14" fill="#8a5a2b"/><rect x="2" y="8" width="296" height="54" rx="14" fill="none" stroke="#5e3b18" stroke-width="3"/>${Array.from({length:14},(_,i)=>`<circle cx="${22+i*19.7}" cy="26" r="4" fill="#3a230d"/><circle cx="${22+i*19.7}" cy="46" r="4" fill="#3a230d"/>`).join('')}<circle cx="${22+3*19.7}" cy="26" r="6" fill="#f2c14e"/><circle cx="${22+8*19.7}" cy="26" r="6" fill="#f2c14e"/><path d="M${22+3*19.7} 16 Q ${22+7.5*19.7} -8 ${22+12*19.7} 15" fill="none" stroke="#ffe29a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${22+12*19.7}" cy="26" r="6" fill="none" stroke="#ffe29a" stroke-width="2"/></svg>`;
+const LESSONS=[
+ ['The big picture',`<p>Cribbage is a card game for two. You race pegs around the board, and the first to <b>121 points</b> wins.</p><p>Every hand gives you three chances to score:</p><ul><li><b>The play:</b> laying cards down one at a time</li><li><b>Your hand:</b> counting the cards you kept</li><li><b>The crib:</b> a bonus hand that belongs to the dealer</li></ul><p class="tip">It sounds like a lot. It clicks after two or three hands, so play the first few with your cards face up and talk it through.</p>`],
+ ['What the cards are worth',`<p>For adding things up:</p>${cs('AS 5H 9D KC')}<ul><li>Ace is <b>1</b></li><li>2 through 10 are face value</li><li>Jack, Queen and King are all <b>10</b></li></ul><p>For runs, the order is A 2 3 4 5 6 7 8 9 10 J Q K. Ace is always low.</p><p class="tip">Suits rarely matter. They only come up for a flush and for one odd point called nobs.</p>`],
+ ['Deal six cards each',`<p>To pick the first dealer, each of you cuts the deck. Low card deals.</p><p>The dealer gives <b>6 cards</b> to each player, one at a time.</p>${cs('4H 5S 6D 6C JH KS',40)}<p class="tip">The deal swaps every hand. Being dealer is an advantage, because the dealer gets the crib.</p>`],
+ ['Two cards go to the crib',`<p>Look at your six cards and pick <b>four to keep</b>. Put the other <b>two face down</b> in the middle. Both players do this.</p><p>Those four cards are the <b>crib</b>. It is an extra hand that the dealer scores at the end.</p><div class="say">If you are the dealer, toss cards that might score. If you are not, toss junk that does not go together.</div><p class="tip">Keep cards that work as a team: ones that add to 15, pairs, and cards in a row. 5s are gold, since so many cards are worth 10.</p>`],
+ ['Cut for the starter card',`<p>The non-dealer cuts the deck. The dealer turns over the top card and leaves it face up.</p>${cs('7D',50)}<p>This is the <b>cut card</b>, also called the starter. Nobody plays it, but at the end it counts as a fifth card in <b>both hands and the crib</b>.</p><div class="say">If the cut card is a Jack, the dealer pegs 2 right away. It is called "his heels."</div>`],
+ ['The play: count to 31',`<p>The non-dealer goes first. Take turns laying one card face up <b>in front of yourself</b>, and say the running total out loud.</p>${cs('7S 8H',44)}<div class="say">"Seven." ... "Fifteen for two."</div><p>The total can never go over <b>31</b>. If you cannot play without going over, say <b>"Go."</b> The other player keeps laying cards while they can.</p><ul><li>Hit exactly 31: peg 2</li><li>Last to play when nobody else can: peg 1</li></ul><p>Then the count starts again at zero, and you carry on until all eight cards are down.</p>`],
+ ['Scoring during the play',`<p>You peg points the moment they happen:</p><ul><li><b>Fifteen:</b> your card makes the count 15. Peg 2.</li><li><b>Pair:</b> you match the rank of the card just played. Peg 2. A third in a row is 6, a fourth is 12.</li><li><b>Run:</b> the last three or more cards make a sequence, in any order. Peg 1 per card.</li></ul>${cs('4C 6H 5D',44)}<div class="say">4, then 6, then 5: the 5 makes a run of three. Peg 3, and the count is 15 too, so peg 2 more.</div><p class="tip">The "The play" tab does this for you. Tap each card as it is laid and it calls the points.</p>`],
+ ['Counting your hand',`<p>After the play, pick your four cards back up. The non-dealer counts first. The cut card is part of your hand.</p><p>Look for these, always in this order:</p><ul><li><b>Fifteens:</b> every combination of cards adding to 15 is worth 2</li><li><b>Pairs:</b> 2 each</li><li><b>Runs:</b> three or more in a row, 1 per card</li><li><b>Flush:</b> all four hand cards in one suit is 4, or 5 if the cut card matches</li><li><b>Nobs:</b> a Jack in your hand matching the cut card's suit is 1</li></ul>`],
+ ['A hand, counted out',`<p>Here is a real hand. Watch how the same cards get used more than once.</p>${ex('7S 8H 8D 9C','6H')}<p class="tip">Two 8s means two different runs of 6-7-8-9, and two different ways to make 15 with the 7.</p>`],
+ ['Then the crib',`<p>The order is always:</p><ul><li>Non-dealer counts their hand</li><li>Dealer counts their hand</li><li>Dealer turns over the crib and counts it the same way, cut card included</li></ul>${ex('5H 5S JD KC','5D',true)}<p class="tip">One difference for the crib: a flush only counts if all five cards match, the cut card included.</p>`],
+ ['Moving the pegs',`<p>Each player has two pegs that leapfrog. To score, take your <b>back</b> peg and jump it ahead of your front peg by the points you made.</p>${boardSvg}<p>That way the gap between your pegs always shows your last score, and you can never lose your place.</p><p>Most boards hold 121 holes, or 60 that you travel twice. The game ends the instant a peg reaches the last hole, even in the middle of a hand.</p>`],
+ ['Your first game',`<ul><li>Play the first two hands with all cards face up and talk through every choice.</li><li>Use <b>The play</b> tab while laying cards, and <b>Count</b> to check each hand.</li><li>Do not worry about strategy yet. Just keep cards that add to 15 or sit next to each other.</li><li>Try <b>Practice</b> for a few minutes on your own. Counting gets quick fast.</li></ul><p class="tip">Some players use a rule called muggins, where you can claim points your opponent missed. Leave that out until you both know the game.</p><p>That is the whole game. Deal the cards.</p>`]
+];
+let li=0;try{li=Math.min(LESSONS.length-1,+localStorage.getItem('crib-lesson')||0)}catch(e){}
+$('car').innerHTML=LESSONS.map((l,i)=>`<article class="slide"><div class="n">LESSON ${i+1} OF ${LESSONS.length}</div><h3>${l[0]}</h3>${l[1]}</article>`).join('');
+$('dots').innerHTML=LESSONS.map(()=>'<i></i>').join('');
+function showLesson(i,smooth){li=Math.max(0,Math.min(LESSONS.length-1,i));const car=$('car');car.scrollTo({left:car.clientWidth*li+10*li,behavior:smooth?'smooth':'auto'});markLesson()}
+function markLesson(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===li));$('prevBtn').disabled=li===0;$('nextBtn').textContent=li===LESSONS.length-1?'Count a hand':'Next';try{localStorage.setItem('crib-lesson',li)}catch(e){}}
+$('car').addEventListener('scroll',()=>{const car=$('car'),i=Math.round(car.scrollLeft/(car.clientWidth+10));if(i!==li){li=i;markLesson()}},{passive:true});
+$('prevBtn').addEventListener('click',()=>showLesson(li-1,true));
+$('nextBtn').addEventListener('click',()=>{if(li===LESSONS.length-1)location.hash='hand';else{showLesson(li+1,true);window.scrollTo({top:0,behavior:'smooth'})}});
+addEventListener('keydown',e=>{if($('v-learn').hidden)return;if(e.key==='ArrowRight')showLesson(li+1,true);if(e.key==='ArrowLeft')showLesson(li-1,true)});
+
+/* ---------- hand counter ---------- */
+const hc={cards:[null,null,null,null,null],sel:0,pr:null,crib:false};
+function hcRender(){
+  $('slots').innerHTML=hc.cards.map((c,i)=>(i===4?'<span class="sep"></span>':'')+`<div class="slotg">${i===0?'<small>YOUR HAND</small>':i===4?'<small>CUT</small>':'<small>&nbsp;</small>'}<button type="button" class="slot ${hc.sel===i?'sel':''}" data-i="${i}" aria-label="Card ${i+1}">${pc(c)}</button></div>`).join('');
+  $('ranks').innerHTML=RANK.slice(1).map((r,i)=>`<button type="button" class="rk ${hc.pr===i+1?'on':''}" data-r="${i+1}">${r}</button>`).join('');
+  const used=s=>hc.cards.some((c,i)=>c&&i!==hc.sel&&c.r===hc.pr&&c.s===s);
+  $('suits').innerHTML=SUIT.map((s,i)=>`<button type="button" class="st ${i===1||i===2?'red':''}" data-s="${i}" ${hc.pr==null||used(i)?'disabled':''}>${s}</button>`).join('');
+  const full=hc.cards.every(Boolean);
+  $('hcHint').textContent=full?'Tap any card above to change it.':hc.pr==null?(hc.sel===4?'Now the cut card: tap its number.':'Tap a number, then a suit.'):'Now tap the suit.';
+  $('cribChk').classList.toggle('on',hc.crib);$('cribChk').firstElementChild.textContent=hc.crib?'✓':'';
+  const out=$('hcOut');out.hidden=!full;
+  if(full)out.innerHTML=breakdown(scoreHand(hc.cards.slice(0,4),hc.cards[4],hc.crib));
+}
+$('slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;hc.sel=+b.dataset.i;hc.pr=null;hcRender()});
+$('ranks').addEventListener('click',e=>{const b=e.target.closest('.rk');if(!b)return;hc.pr=+b.dataset.r;hcRender()});
+$('suits').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b||b.disabled)return;
+  hc.cards[hc.sel]={r:hc.pr,s:+b.dataset.s};hc.pr=null;const nx=hc.cards.findIndex(c=>!c);if(nx>=0)hc.sel=nx;hcRender()});
+$('cribChk').addEventListener('click',()=>{hc.crib=!hc.crib;hcRender()});
+$('hcClear').addEventListener('click',()=>{hc.cards=[null,null,null,null,null];hc.sel=0;hc.pr=null;hcRender()});
+
+/* ---------- the play (pegging) ---------- */
+const NAMES=['Non-dealer','Dealer'];
+let pg={who:0,count:0,stack:[],pegs:[0,0],played:0,last:-1,log:[],hist:[]};
+function pegPoints(ranks,count){
+  const out=[];
+  if(count===15)out.push(['Fifteen',2]);if(count===31)out.push(['Thirty-one',2]);
+  let k=1;while(k<ranks.length&&ranks[ranks.length-1-k]===ranks[ranks.length-1])k++;
+  if(k===2)out.push(['Pair',2]);if(k===3)out.push(['Three of a kind',6]);if(k===4)out.push(['Four of a kind',12]);
+  for(let n=ranks.length;n>=3;n--){const t=ranks.slice(-n).sort((a,b)=>a-b);let ok=true;
+    for(let i=1;i<n;i++)if(t[i]!==t[i-1]+1){ok=false;break}
+    if(ok){out.push(['Run of '+n,n]);break}}
+  return out;
+}
+function pgRender(msg){
+  [...$('who').children].forEach(b=>b.classList.toggle('on',+b.dataset.w===pg.who));
+  $('pCount').textContent=pg.count;
+  $('pStack').innerHTML=pg.stack.map(r=>rc(r)).join('');
+  $('pRanks').innerHTML=RANK.slice(1).map((r,i)=>`<button type="button" class="rk" data-r="${i+1}" ${pg.count+val(i+1)>31||pg.played>=8?'disabled':''}>${r}</button>`).join('');
+  $('pg0').textContent=pg.pegs[0];$('pg1').textContent=pg.pegs[1];
+  $('goBtn').disabled=pg.count===0||pg.played>=8;$('pUndo').disabled=!pg.hist.length;
+  if(msg)$('pCall').innerHTML=msg;
+  $('pLog').innerHTML=pg.log.slice().reverse().map(l=>`<div>${l}</div>`).join('');
+}
+const snap=()=>pg.hist.push(JSON.stringify({who:pg.who,count:pg.count,stack:pg.stack,pegs:pg.pegs,played:pg.played,last:pg.last,log:pg.log}));
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pg.who=+b.dataset.w;pgRender()});
+$('pRanks').addEventListener('click',e=>{
+  const b=e.target.closest('.rk');if(!b||b.disabled)return;snap();
+  const r=+b.dataset.r,w=pg.who;pg.stack.push(r);pg.count+=val(r);pg.played++;pg.last=w;
+  const pts=pegPoints(pg.stack,pg.count);let total=pts.reduce((t,p)=>t+p[1],0);
+  let parts=pts.map(p=>p[0]+' for '+p[1]);
+  const lastCard=pg.played>=8&&pg.count!==31;
+  if(lastCard){total+=1;parts.push('Last card for 1')}
+  pg.pegs[w]+=total;
+  let msg=total?`<b>${NAMES[w]} pegs ${total}</b>${parts.join(', ')}`:`${NAMES[w]} plays ${RANK[r]}. Count is ${pg.count}. No points.`;
+  pg.log.push(`${NAMES[w]} plays ${RANK[r]}, count ${pg.count}`+(total?`: <b>${parts.join(', ')}</b>`:''));
+  if(pg.count===31&&pg.played<8){pg.count=0;pg.stack=[];msg+='<br>Count starts over at zero.';pg.who=1-w}
+  else if(pg.played>=8){msg+='<br>All eight cards are down. Now count the hands.'}
+  else pg.who=1-w;
+  pgRender(msg);if(total>=6)celebrate('Peg '+total+'!',parts.join(', '));
+});
+$('goBtn').addEventListener('click',()=>{
+  if(pg.last<0)return;snap();const w=pg.last;pg.pegs[w]+=1;
+  pg.log.push(`Go at ${pg.count}: <b>${NAMES[w]} pegs 1</b>`);pg.count=0;pg.stack=[];pg.who=1-w;
+  pgRender(`<b>${NAMES[w]} pegs 1</b>for the go. Count starts over, and ${NAMES[1-w].toLowerCase()} leads.`);
+});
+$('pUndo').addEventListener('click',()=>{const h=pg.hist.pop();if(!h)return;Object.assign(pg,JSON.parse(h));pgRender('Undone. Count is '+pg.count+'.')});
+$('pNew').addEventListener('click',()=>{pg={who:0,count:0,stack:[],pegs:[0,0],played:0,last:-1,log:[],hist:[]};pgRender("Non-dealer leads. Tap the card they lay down.")});
+
+/* ---------- practice ---------- */
+let q=null,streak=0,best=0;try{best=+localStorage.getItem('crib-best')||0}catch(e){}
+function newQ(){
+  const deck=[];for(let r=1;r<=13;r++)for(let s=0;s<4;s++)deck.push({r,s});
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  /* nudge toward hands with something to count: best of a few draws */
+  let pick=null;for(let t=0;t<4;t++){const h=deck.slice(t*5,t*5+4).sort((a,b)=>a.r-b.r),s=deck[t*5+4],res=scoreHand(h,s,false);
+    if(!pick||(res.total>pick.res.total&&Math.random()<.7))pick={h,s,res}}
+  q={...pick,done:false};
+  $('qCards').innerHTML=q.h.map(c=>pc(c)).join('')+'<span class="sep"></span>'+pc(q.s);
+  $('qGrid').innerHTML=Array.from({length:30},(_,i)=>`<button type="button" data-n="${i}">${i}</button>`).join('');
+  $('qOut').hidden=true;qStreak();
+}
+function qStreak(){$('qStreak').textContent=`Streak: ${streak}`+(best?`  ·  Best: ${best}`:'')}
+$('qGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||q.done)return;q.done=true;
+  const n=+b.dataset.n,ok=n===q.res.total;
+  b.classList.add(ok?'right':'wrong');if(!ok)$('qGrid').children[q.res.total].classList.add('right');
+  streak=ok?streak+1:0;if(streak>best){best=streak;try{localStorage.setItem('crib-best',best)}catch(e){}}
+  qStreak();
+  $('qOut').hidden=false;
+  $('qOut').innerHTML=`<div class="verdict" style="color:${ok?'var(--good)':'var(--bad)'}">${ok?'Right! '+q.res.total:'It is '+q.res.total+', not '+n}</div>`+breakdown(q.res)+`<div class="row"><button class="btn go" type="button" id="qNext">Next hand</button></div>`;
+  $('qNext').addEventListener('click',()=>{newQ();window.scrollTo({top:0,behavior:'smooth'})});
+  if(ok&&streak&&streak%5===0)celebrate(streak+' in a row!','You are getting the hang of this','confetti');
+});
+
+/* ---------- tabs ---------- */
+const VIEWS=['learn','hand','play','quiz','sheet'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'learn';
+  VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
+  window.scrollTo(0,0);
+  if(v==='learn')requestAnimationFrame(()=>showLesson(li,false));
+}
+addEventListener('hashchange',route);
+
+/* ---------- shared: sheet, cheer, updates, offline ---------- */
+function openSheet(html){$('sheet').innerHTML=html;$('back').hidden=false}
+function closeSheet(){$('back').hidden=true;$('sheet').innerHTML='';$('sheet').onclick=null}
+$('back').addEventListener('click',e=>{if(e.target===$('back'))closeSheet()});
+function celebrate(big,small,mode){
+  const ch=$('cheer');ch.firstElementChild.textContent=big;ch.lastElementChild.textContent=small||'';
+  ch.className='cheer';void ch.offsetWidth;ch.classList.add('go');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ch.style.opacity=1;setTimeout(()=>ch.style.opacity='',1700);return}
+  if(mode!=='confetti')return;
+  const cv=$('fx'),x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;cv.hidden=false;x.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#f2c14e','#ffe29a','#5bc0eb','#8fdc7a','#ff8f8f','#ffffff'],P=[],LIFE=2800;
+  for(let i=0;i<170;i++){const side=i%2,a=(side?Math.PI*0.62:Math.PI*0.38)+(Math.random()-.5)*.7,v=9+Math.random()*12;
+    P.push({x:side?W+10:-10,y:H*.72,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,w:6+Math.random()*6,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]})}
+  const t0=performance.now();
+  (function tick(t){const el=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,Math.min(1,(LIFE-el)/500));
+    for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))+1);x.restore()}
+    if(el<LIFE)requestAnimationFrame(tick);else{x.clearRect(0,0,W,H);cv.hidden=true}})(t0);
+}
+const BUILD='2026.12.27a';
+async function remoteBuild(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).build}
+function loadBuild(v){try{sessionStorage.setItem('upd',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
+async function autoUpdate(){
+  try{const v=await remoteBuild();if(!v||v===BUILD)return;
+    let tried=null;try{tried=sessionStorage.getItem('upd')}catch(e){}
+    if(tried!==v&&$('back').hidden)loadBuild(v)}catch(e){}
+}
+function aboutSheet(){
+  openSheet(`<h2>Jostens Cribbage</h2><p>Version ${BUILD}. It checks for a new version each time you open it, and works without a signal once it has been opened.</p>
+   <p id="updMsg" style="text-align:center;min-height:20px"></p>
+   <div class="row"><button type="button" class="btn go" data-act="check">Check for updates</button></div>
+   <div class="row"><button type="button" class="btn" data-act="reload">Reload anyway</button><button type="button" class="btn" data-act="close">Close</button></div>`);
+  $('sheet').onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+    if(a==='close')return closeSheet();
+    if(a==='reload')return location.replace(location.pathname+'?r='+Date.now()+location.hash);
+    const m=$('updMsg');m.textContent='Checking...';
+    try{const v=await remoteBuild();if(v&&v!==BUILD){m.textContent='New version found. Loading it now...';loadBuild(v)}else m.textContent='You have the latest version.'}
+    catch(e){m.textContent='Could not check. You may be offline, which is fine: the app still works.'}
+  };
+}
+$('logo').addEventListener('click',aboutSheet);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoUpdate()});
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+hcRender();pgRender();newQ();route();autoUpdate();
+try{if(sessionStorage.getItem('upd')===BUILD&&!sessionStorage.getItem('updShown')){sessionStorage.setItem('updShown','1');celebrate('Updated!','You have the latest version')}}catch(e){}
+</script>
+</body>
+</html>
