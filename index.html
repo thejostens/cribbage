@@ -62,9 +62,9 @@ p.vs{color:var(--mute);font-size:14px;margin:0 2px 10px}
 </header>
 
 <style>
-.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.car{display:flex;height:calc(100dvh - 250px);min-height:260px;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .car::-webkit-scrollbar{display:none}
-.slide{scroll-snap-align:center;flex:0 0 100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 18px}
+.slide{scroll-snap-align:center;flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 18px}
 .slide .n{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800}
 .slide h3{font:400 24px/1.1 var(--disp);letter-spacing:.5px;margin:4px 0 8px;color:var(--gold2)}
 .slide p{margin:0 0 10px;font-size:15.5px}
@@ -312,8 +312,21 @@ function showLesson(i,smooth){li=Math.max(0,Math.min(LESSONS.length-1,i));const 
 function markLesson(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===li));$('prevBtn').disabled=li===0;$('nextBtn').textContent=li===LESSONS.length-1?'Count a hand':'Next';try{localStorage.setItem('crib-lesson',li)}catch(e){}}
 $('car').addEventListener('scroll',()=>{const car=$('car'),i=Math.round(car.scrollLeft/(car.clientWidth+10));if(i!==li){li=i;markLesson()}},{passive:true});
 $('prevBtn').addEventListener('click',()=>showLesson(li-1,true));
-$('nextBtn').addEventListener('click',()=>{if(li===LESSONS.length-1)location.hash='hand';else{showLesson(li+1,true);window.scrollTo({top:0,behavior:'smooth'})}});
+$('nextBtn').addEventListener('click',()=>{if(li===LESSONS.length-1)location.hash='hand';else{showLesson(li+1,true);const sl=$('car').children[li];if(sl)sl.scrollTop=0}});
 addEventListener('keydown',e=>{if($('v-learn').hidden)return;if(e.key==='ArrowRight')showLesson(li+1,true);if(e.key==='ArrowLeft')showLesson(li-1,true)});
+
+function fitLearn(){
+  if($('v-learn').hidden)return;
+  const car=$('car');let avail=innerHeight;
+  if(navigator.standalone&&matchMedia('(orientation:portrait)').matches&&screen.height>avail&&screen.height-avail<80)avail=screen.height;
+  const tabsH=document.querySelector('.tabs').getBoundingClientRect().height;
+  const navH=document.querySelector('#v-learn .nav').getBoundingClientRect().height+10;
+  const top=car.getBoundingClientRect().top+scrollY;
+  car.style.height=Math.max(260,avail-top-navH-tabsH-10)+'px';
+}
+addEventListener('resize',()=>requestAnimationFrame(()=>{fitLearn();showLesson(li,false)}));
+addEventListener('orientationchange',()=>setTimeout(()=>{fitLearn();showLesson(li,false)},300));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(fitLearn));
 
 /* ---------- hand counter ---------- */
 const hc={cards:[null,null,null,null,null],sel:0,pr:null,crib:false};
@@ -416,7 +429,7 @@ function route(){
   VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
   window.scrollTo(0,0);
-  if(v==='learn')requestAnimationFrame(()=>showLesson(li,false));
+  if(v==='learn')requestAnimationFrame(()=>{fitLearn();showLesson(li,false)});
 }
 addEventListener('hashchange',route);
 
@@ -440,7 +453,7 @@ function celebrate(big,small,mode){
       x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))+1);x.restore()}
     if(el<LIFE)requestAnimationFrame(tick);else{x.clearRect(0,0,W,H);cv.hidden=true}})(t0);
 }
-const BUILD='2026.12.27a';
+const BUILD='2026.12.30a';
 async function remoteBuild(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).build}
 function loadBuild(v){try{sessionStorage.setItem('upd',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
 async function autoUpdate(){
